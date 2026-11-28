@@ -4,6 +4,7 @@ import java.util.Map;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -38,12 +39,30 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                .requestMatchers("/vendors/**")
-                .hasRole("VENDOR")
+            	    // Vendor can access their own profile
+            	    .requestMatchers("/vendors/me")
+            	    .hasRole("VENDOR")
 
-                .anyRequest()
-                .authenticated()
-            )
+            	    // Only ADMIN can view all vendors or another vendor by ID
+            	    .requestMatchers(HttpMethod.GET, "/vendors")
+            	    .hasRole("ADMIN")
+
+            	    .requestMatchers(HttpMethod.GET, "/vendors/*")
+            	    .hasRole("ADMIN")
+
+            	    // Vendors can register their profiles
+            	    .requestMatchers(HttpMethod.POST, "/vendors")
+            	    .hasRole("VENDOR")
+
+            	    // Vendors and admins can attempt updates and deletions
+            	    .requestMatchers(HttpMethod.PUT, "/vendors/*")
+            	    .hasAnyRole("VENDOR", "ADMIN")
+
+            	    .requestMatchers(HttpMethod.DELETE, "/vendors/*")
+            	    .hasAnyRole("VENDOR", "ADMIN")
+
+            	    .anyRequest().authenticated()
+            	)
 
             .oauth2ResourceServer(oauth -> oauth
                 .jwt(jwt -> jwt

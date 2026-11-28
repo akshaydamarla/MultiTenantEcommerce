@@ -1,79 +1,106 @@
 package soa.controller;
 
+import java.net.URI;
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import soa.entity.Vendor;
 import soa.service.VendorService;
 
 @RestController
 @RequestMapping("/vendors")
 public class VendorController {
-	
-	VendorService service;
 
-	public VendorController(VendorService service) {
-		this.service = service;
-	}
-	
-	@PostMapping
-	public Object createVendor(
-	        @RequestBody Vendor vendor,
-	        Authentication authentication) {
+    private final VendorService service;
 
-	    JwtAuthenticationToken jwtAuth =
-	            (JwtAuthenticationToken) authentication;
+    public VendorController(VendorService service) {
+        this.service = service;
+    }
 
-	    Long userId = ((Number) jwtAuth
-	            .getToken()
-	            .getClaims()
-	            .get("userId"))
-	            .longValue();
+    private Long getUserId(Authentication authentication) {
 
-	    return service.createVendor(vendor, userId);
-	}
-	
-	@GetMapping
-	public Object getAllVendors() {
-		return service.getAllVendors();
-	}
-	
-	@GetMapping("/{id}")
-	public Object getVendorById(@PathVariable long id) {
-		return service.getVendorById(id);
-	}
-	
-	@DeleteMapping("/{id}")
-	public String deleteVendorById(@PathVariable long id) {
-		service.deleteVendor(id);
-		return "Vendor Deleted SuccessFully";
-	}
-	
-	@GetMapping("/me")
-	public Object getMyVendor(Authentication authentication) {
+        JwtAuthenticationToken jwtAuth =
+            (JwtAuthenticationToken) authentication;
 
-	    JwtAuthenticationToken jwtAuth =
-	            (JwtAuthenticationToken) authentication;
+        Object userId = jwtAuth.getToken().getClaims().get("userId");
 
-	    Long userId = ((Number) jwtAuth
-	            .getToken()
-	            .getClaims()
-	            .get("userId"))
-	            .longValue();
+        if (!(userId instanceof Number)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "User ID missing from JWT"
+            );
+        }
 
-	    return service.getVendorByUserId(userId);
-	}
-	
-	
-	
-	
-	
+        return ((Number) userId).longValue();
+    }
 
+    private boolean isAdmin(Authentication authentication) {
+        JwtAuthenticationToken jwtAuth =
+            (JwtAuthenticationToken) authentication;
+
+        return "ADMIN".equals(jwtAuth.getToken().getClaimAsString("role"));
+    }
+
+    @PostMapping
+    public ResponseEntity<Vendor> createVendor(
+            @Valid @RequestBody Vendor vendor,
+            Authentication authentication) {
+
+        Vendor created = service.createVendor(
+            vendor,
+            getUserId(authentication)
+        );
+
+        return ResponseEntity
+            .created(URI.create("/vendors/" + created.getVendorId()))
+            .body(created);
+    }
+
+    @GetMapping
+    public List<Vendor> getAllVendors() {
+        return service.getAllVendors();
+    }
+
+    @GetMapping("/{id}")
+    public Vendor getVendorById(@PathVariable Long id) {
+        return service.getVendorById(id);
+    }
+
+    @GetMapping("/me")
+    public Vendor getMyVendor(Authentication authentication) {
+        return service.getVendorByUserId(getUserId(authentication));
+    }
+
+    @PutMapping("/{id}")
+    public Vendor updateVendor(
+            @PathVariable Long id,
+            @Valid @RequestBody Vendor vendor,
+            Authentication authentication) {
+
+        return service.updateVendor(
+            id,
+            vendor,
+            getUserId(authentication)
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteVendor(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        service.deleteVendor(
+            id,
+            getUserId(authentication),
+            isAdmin(authentication)
+        );
+
+        return ResponseEntity.noContent().build();
+    }
 }

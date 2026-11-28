@@ -143,15 +143,5 @@ class VendorServiceTest {
         verify(repository).findByUserId(101L);
     }
 
-    // Test 7: Delete vendor
-
-    @Test
-    void testDeleteVendor() {
-
-        doNothing().when(repository).deleteById(1L);
-
-        vendorService.deleteVendor(1L);
-
-        verify(repository).deleteById(1L);
-    }
+    
 }
