@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
 import java.util.List;
 
@@ -17,12 +18,15 @@ public class CorsConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
+        		List.of(
+        		        "http://localhost:5173",
+        		        "https://multitenantecommerce.vercel.app"
+        		    )
         );
 
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
-        );
+        	    List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+        	);
 
         configuration.setAllowedHeaders(
                 List.of("*")
@@ -34,5 +38,10 @@ public class CorsConfig {
         source.registerCorsConfiguration("/**", configuration);
 
         return source;
+    }
+    
+    @Bean
+    CorsFilter corsFilter(CorsConfigurationSource source) {
+        return new CorsFilter(source);
     }
 }
