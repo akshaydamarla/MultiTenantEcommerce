@@ -6,6 +6,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 import java.util.List;
 
@@ -41,7 +42,8 @@ public class CorsConfig {
     }
     
     @Bean
-    CorsFilter corsFilter(CorsConfigurationSource source) {
+    CorsFilter corsFilter(
+            @Qualifier("corsConfigurationSource") CorsConfigurationSource source)  {
         return new CorsFilter(source);
     }
 }
