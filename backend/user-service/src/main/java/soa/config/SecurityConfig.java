@@ -42,6 +42,7 @@ public class SecurityConfig {
 
                 .requestMatchers("/auth/register").permitAll()
                 .requestMatchers("/auth/login").permitAll()
+                .requestMatchers("/api/health").permitAll()
                 
                 .requestMatchers("/admin/**")
                 .hasRole("ADMIN")
