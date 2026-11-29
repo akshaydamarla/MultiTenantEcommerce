@@ -39,6 +39,8 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
+            		//
+            		.requestMatchers("/api/health").permitAll()
             	    // Vendor can access their own profile
             	    .requestMatchers("/vendors/me")
             	    .hasRole("VENDOR")

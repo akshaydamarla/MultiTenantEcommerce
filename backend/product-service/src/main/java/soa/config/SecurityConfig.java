@@ -37,6 +37,7 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
+            	.requestMatchers("/api/health").permitAll()	
                 .requestMatchers("/products").hasAnyRole("CUSTOMER", "VENDOR", "ADMIN")
                 .requestMatchers("/products/**").hasAnyRole("CUSTOMER", "VENDOR", "ADMIN")
                 .anyRequest().authenticated()

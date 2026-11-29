@@ -40,6 +40,8 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
+            		
+            	.requestMatchers("/api/health").permitAll()
                 .requestMatchers("/orders/**")
                 .authenticated()
 
