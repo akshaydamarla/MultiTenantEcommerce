@@ -37,15 +37,9 @@ public class VendorClient {
 
         var instance = instances.get(0);
 
-        String url =
-                "http://" +
-                instance.getHost() +
-                ":" +
-                instance.getPort() +
-                "/vendors/me";
 
         return restClient.get()
-                .uri(url)
+                .uri(instance.getUri().resolve("/vendors/me"))
                 .header(
                     "Authorization",
                     authorizationHeader
